@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: config-demo-pod
+spec:
+  containers:
+    - name: config-container
+      image: busybox:1.36
+      command:
+        - /bin/sh
+        - -c
+        - "echo APP_ENV=$APP_ENV; echo WELCOME_MESSAGE=$WELCOME_MESSAGE"
+      env:
+        - name: APP_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: APP_ENV
+        - name: WELCOME_MESSAGE
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: WELCOME_MESSAGE
+  restartPolicy: Never

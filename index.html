@@ -1,0 +1,106 @@
+@'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cats vs Dogs</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #263238;
+        }
+
+        header {
+            background: #263b66;
+            color: white;
+            text-align: center;
+            padding: 35px 15px;
+        }
+
+        header h1 {
+            margin: 0 0 10px;
+            font-size: 36px;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .intro {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        .pet-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .pet-icon {
+            font-size: 100px;
+        }
+
+        .pet-card h2 {
+            color: #263b66;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #667085;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>🐾 Cats vs Dogs - Version 2 🐾</h1>
+        <p>Welcome to the ultimate pet lovers' gallery!</p>
+    </header>
+
+    <main>
+        <section class="intro">
+            <h2>Meet Our Favourite Pets</h2>
+            <p>Explore the wonderful world of cats and dogs.</p>
+        </section>
+
+        <section class="gallery">
+            <div class="pet-card">
+                <div class="pet-icon">🐱</div>
+                <h2>Cats</h2>
+                <p>Independent, curious and adorable companions.</p>
+            </div>
+
+            <div class="pet-card">
+                <div class="pet-icon">🐶</div>
+                <h2>Dogs</h2>
+                <p>Loyal, friendly and full of energy.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Cats vs Dogs | Kubernetes Deployment Practical | Version 2</p>
+    </footer>
+</body>
+</html>
+'@ | Set-Content -Encoding utf8 index.html
