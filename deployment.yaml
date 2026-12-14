@@ -20,8 +20,8 @@ spec:
     spec:
       containers:
         - name: cats-vs-dogs
-          image: cats-vs-dogs:v1
-          imagePullPolicy: Never
+          image: abhinavjain45/cats-vs-dogs:latest
+          imagePullPolicy: Always
 
           ports:
             - containerPort: 80
