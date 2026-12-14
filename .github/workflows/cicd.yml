@@ -1,0 +1,78 @@
+
+name: Cats vs Dogs CI/CD
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-test-push:
+    name: Build, Test and Push Docker Image
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t cats-vs-dogs:test .
+
+      - name: Run application container
+        run: docker run -d --name cats-vs-dogs-test -p 8080:80 cats-vs-dogs:test
+
+      - name: Test application
+        run: |
+          sleep 3
+          curl --fail --retry 5 --retry-connrefused --retry-delay 2 http://localhost:8080
+
+      - name: Stop test container
+        if: always()
+        run: docker rm -f cats-vs-dogs-test || true
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/cats-vs-dogs:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/cats-vs-dogs:${{ github.sha }}
+
+  deploy:
+    name: Deploy to Local Kubernetes
+    runs-on: self-hosted
+    needs: build-test-push
+
+    steps:
+      - name: Check Minikube
+        shell: powershell
+        run: |
+          minikube status
+          kubectl get nodes
+
+      - name: Deploy updated image
+        shell: powershell
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+        run: |
+          $image = "$env:DOCKERHUB_USERNAME/cats-vs-dogs:$env:GITHUB_SHA"
+
+          kubectl patch deployment cats-vs-dogs --type=merge -p '{"spec":{"template":{"spec":{"containers":[{"name":"cats-vs-dogs","imagePullPolicy":"Always"}]}}}}'
+
+          kubectl set image deployment/cats-vs-dogs cats-vs-dogs=$image
+
+          kubectl rollout status deployment/cats-vs-dogs --timeout=180s
+
+      - name: Verify deployment
+        shell: powershell
+        run: |
+          kubectl get deployment cats-vs-dogs
+          kubectl get pods
+          kubectl get service cats-vs-dogs
